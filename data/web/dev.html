@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spotify ConnectU (Mac test page)</title>
+<link rel="stylesheet" href="page.css">
+<style>
+#dev { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; padding: 4px 8px; background: rgba(0, 0, 0, 0.8); font: 13px sans-serif; color: #ddd; }
+#dev button { font: inherit; color: #eee; background: #333; border: 1px solid #555; margin: 2px; padding: 3px 8px; cursor: pointer; }
+#dev a { color: #9c6; margin-left: 8px; }
+</style>
+</head>
+<body>
+<!-- index.html with fake-bridge.js in front of page.js, and a strip of buttons for the states.
+     ?view=tv or ?view=gamepad picks the layout, ?auto=0 holds the timers, ?scenario=<name> starts
+     in a state, ?panel=0 hides the strip, and fake-bridge.js lists the catalog's switches. Open it from a folder or any static server. -->
+<div id="app"></div>
+<div id="dev">
+    Scenario:
+    <button onclick="wiiu.connect.mock.scenario('pairing')">pairing</button>
+    <button onclick="wiiu.connect.mock.scenario('playing')">playing</button>
+    <button onclick="wiiu.connect.mock.scenario('paused')">paused</button>
+    <button onclick="wiiu.connect.mock.scenario('buffering')">buffering</button>
+    <button onclick="wiiu.connect.mock.scenario('unavailable')">unavailable</button>
+    <button onclick="wiiu.connect.mock.scenario('error')">error</button>
+    <button onclick="wiiu.connect.mock.scenario('reconnecting')">reconnecting</button>
+    <button onclick="wiiu.connect.mock.scenario('queue-edit')">queue-edit</button>
+    <button onclick="wiiu.connect.mock.scenario('elsewhere')">elsewhere</button>
+    <button onclick="wiiu.connect.mock.scenario('episode')">episode</button>
+    <button onclick="wiiu.connect.mock.scenario('sleep')">sleep</button>
+    <button onclick="wiiu.connect.mock.scenario('pair-code')">pair-code</button>
+    Catalog:
+    <button onclick="wiiu.connect.mock.catalog.mode('ok')">answers</button>
+    <button onclick="wiiu.connect.mock.catalog.mode('error')">error</button>
+    <button onclick="wiiu.connect.mock.catalog.mode('unavailable')">unavailable</button>
+    <a href="?view=tv">TV</a> <a href="?view=gamepad">GamePad</a>
+</div>
+<script>if (/[?&]panel=0\b/.test(location.search)) document.getElementById("dev").hidden = true;</script>
+<script src="fake-bridge.js"></script>
+<script src="qr.js"></script>
+<script src="pressed.js"></script>
+<script src="emoji.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

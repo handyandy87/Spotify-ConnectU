@@ -1,0 +1,1 @@
+The app's icon (icon.png), boot splash (boot.png) and header logos (logo-on-dark-alt.png, with a white wordmark, and logo-on-white-or-dark.png, with a green one). branding/make_branding.py makes the Menu icon, the TV and GamePad boot images and web/connectu-logo.png from them.
