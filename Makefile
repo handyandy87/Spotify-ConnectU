@@ -27,13 +27,13 @@ FFMPEG_SET	:=	web
 # The engine release the app builds against. A published copy of the app carries it as a git
 # submodule in biscotti/ at this tag.
 BISCOTTI_URL	:=	https://github.com/handyandy87/Biscotti.git
-BISCOTTI_TAG	:=	v0.2.0
+BISCOTTI_TAG	:=	v0.2.4
 
 # The public repo scripts/export writes the app to.
 REPO	:=	Spotify-ConnectU
 
 # What the build and the tests read past the fixed set, so a published copy builds the same app.
-EXPORT_FILES	:=	DESIGN.md syntax.sh assets branding test vendor
+EXPORT_FILES	:=	DESIGN.md docs syntax.sh assets branding test vendor
 
 # WIIU is the folder that holds mk/, and BISCOTTI the engine's.
 TOPDIR	?=	$(CURDIR)

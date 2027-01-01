@@ -1,18 +1,11 @@
 #include "CredentialStore.h"
+#include "Wipe.h"
 
 namespace App {
 
 namespace {
 
 constexpr char kMagic[] = { 'C', 'N', 'C', 1 };
-
-void wipeString(std::string& text)
-{
-    volatile char* p = text.empty() ? nullptr : &text[0];
-    for (size_t i = 0; i < text.size(); ++i)
-        p[i] = 0;
-    text.clear();
-}
 
 } // namespace
 

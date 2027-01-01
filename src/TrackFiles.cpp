@@ -3,6 +3,7 @@
 #include "Clock.h"
 #include "ConnectProto.h"
 #include "Protobuf.h"
+#include "CivilDate.h"
 
 #include <cstdio>
 #include <cstring>
@@ -16,17 +17,6 @@ constexpr const char* kDigits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJK
 int64_t zigzag64(uint64_t value)
 {
     return static_cast<int64_t>(value >> 1) ^ -static_cast<int64_t>(value & 1);
-}
-
-// Days from 1970-01-01 to the date, by the civil calendar.
-int64_t daysFromCivil(int64_t year, int64_t month, int64_t day)
-{
-    year -= month <= 2;
-    int64_t era = (year >= 0 ? year : year - 399) / 400;
-    int64_t yoe = year - era * 400;
-    int64_t doy = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
-    int64_t doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    return era * 146097 + doe - 719468;
 }
 
 // A Date message: year 1, month 2, day 3, hour 4, minute 5.

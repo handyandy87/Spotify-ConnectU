@@ -395,13 +395,11 @@ public:
     // For the tests: commands the page sent through connect-state, and those applied here instead.
     int ownCommandsSent() const { return m_ownSent; }
     int ownCommandsAppliedHere() const { return m_ownApplied; }
-    int resumeWrites() const { return m_resumeWrites; }
     int transfersAsked() const { return m_transfersAsked; }
     // CONNECT_VIDEO_SHAPE=1: the video flags of the last message that named the track.
     TrackFlags trackFlags(const std::string& uri) const { return m_probe.flagsFor(uri); }
 
 private:
-    int m_resumeWrites { 0 };
     int m_transfersAsked { 0 };
 };
 

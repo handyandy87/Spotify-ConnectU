@@ -277,6 +277,7 @@ int main(int, char**)
         App::ConsoleTcpListener listener;
         App::ConsoleTcpConnector connector;
         connector.log = [](const std::string& line) { App::logLine("%s", line.c_str()); };
+        std::atomic<bool> networkClosing { false };
         App::ConsoleHttpClient consoleHttp;
         App::ConsoleHttpClient consoleCatalogHttp;
         App::TimedHttpClient http(consoleHttp, consoleClock, serverClock);
@@ -346,10 +347,14 @@ int main(int, char**)
         // The pairing and the session run on the network thread until the app closes.
         std::atomic<bool> networkRunning { !useFake };
         if (!useFake) {
-            executor.post(App::Row::Network, [&sessionDriver, &networkRunning] {
+            // Closing ends the request that's out, and the service still hears the device go.
+            consoleHttp.setCancel(&networkClosing);
+            cdn.setCancel(&networkClosing);
+            executor.post(App::Row::Network, [&sessionDriver, &networkRunning, &consoleHttp] {
                 sessionDriver.startNetwork();
                 while (networkRunning)
                     sessionDriver.stepNetwork(50);
+                consoleHttp.setCancel(nullptr);
                 sessionDriver.stopNetwork();
             });
         }
@@ -394,6 +399,7 @@ int main(int, char**)
         engine.stop();
         Present::Heartbeat::stop();
         networkRunning = false;
+        networkClosing = true;
         executor.stop();
     }
 

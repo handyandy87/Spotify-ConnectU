@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -18,6 +19,8 @@ struct HttpClientRequest {
     // A Range of bytes from first to last, both included, when last isn't 0.
     uint64_t rangeFirst { 0 };
     uint64_t rangeLast { 0 };
+    // Ends the request early once it's true, when it isn't null. It has to outlive the request.
+    const std::atomic<bool>* cancel { nullptr };
 };
 
 struct HttpClientResponse {

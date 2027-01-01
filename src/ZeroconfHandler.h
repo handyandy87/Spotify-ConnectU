@@ -35,8 +35,9 @@ struct ZeroconfInfo {
 };
 
 // The 40 hex characters of the device id, made from random once and kept in the folder, or empty
-// when there's neither a good stored one nor random to make one.
-std::string loadDeviceId(Storage&, Random&);
+// when there's neither a good stored one nor random to make one. unsaved is set when a new one
+// didn't get written, so the next start makes another.
+std::string loadDeviceId(Storage&, Random&, bool* unsaved = nullptr);
 inline constexpr const char* kDeviceIdFile = "device-id.txt";
 
 class ZeroconfHandler {
@@ -51,7 +52,6 @@ public:
     HttpResponse handle(const HttpRequest&);
     std::string getInfoJson() const;
 
-    void setActiveUser(std::string user) { m_activeUser = std::move(user); }
     void onLogin(LoginCallback callback) { m_onLogin = std::move(callback); }
     void onFailure(FailureCallback callback) { m_onFailure = std::move(callback); }
     void setLog(Log log) { m_log = std::move(log); }

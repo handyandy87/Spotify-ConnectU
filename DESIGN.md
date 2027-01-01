@@ -1,7 +1,6 @@
 # Connect: design
 
-What the skeleton is, how the parts split, which thread runs what, and what gets written next. Nothing
-here is measured on a console.
+What the app is, how the parts split, which thread runs what, and how each part works.
 
 ## What it is
 
@@ -13,8 +12,8 @@ screen.
 Decisions:
 
 - Written from scratch. No source from any other Wii U receiver.
-- The device name phones list is "Nintendo Wii U". The app's own name isn't settled and can't contain
-  Spotify's name or logo. `src/AppName.h` is the one place either is written.
+- The device name phones list is "Nintendo Wii U". The app's own name is Spotify ConnectU. `src/AppName.h` has
+  both, and the Makefile's TARGET and TITLE match it.
 - Premium only.
 - Persistent login is on by default. The reusable credential is stored on the SD card under the app's
   folder, with a "forget this account" command that wipes it.
@@ -30,8 +29,8 @@ Decisions:
 | Zeroconf pairing: the mDNS responder, the `getInfo` and `addUser` server, the DH exchange, checking and decrypting the blob | native C++ in `src/` | needs sockets and threads, and the Mac tests it against vectors with fake sockets |
 | Sign-in to the access point, the Shannon-encrypted session, the dealer connection, the Connect state, the key request, the CDN chunk fetch, AES-CTR, Vorbis decode | native C++ in `src/` | the same, and none of it belongs on core 1 |
 | Audio out | `Media::AudioOutput` behind `AudioSink` | AX voices to the TV and the GamePad together, `played()` as the clock |
-| Screens: pairing, now playing, queue, later library and search | a web page in `data/web/`, rendered by the engine | quick to change, GPU compositing is on |
-| The window between them | `window.wiiu.connect` | the engine's bridge, `connect` version 4 |
+| Screens: pairing, now playing, queue, library and search | a web page in `data/web/`, rendered by the engine | quick to change, GPU compositing is on |
+| The window between them | `window.wiiu.connect` | the engine's bridge, `connect` version 6 |
 
 The native side never touches the page directly. It keeps a snapshot and a list of events behind a
 `Biscotti::Connect::Driver` (`ConnectModel.h` in the engine's wiiu/ port), and the engine's binding polls it
@@ -102,12 +101,12 @@ page keeps its view.
 
 ## Config
 
-`Config.cpp` reads `env.txt`: the device name, `CONNECT_PERSISTENT_LOGIN`, `CONNECT_AP_PLATFORM`, `CONNECT_BITRATE`
+`Config.cpp` reads `env.txt`: `CONNECT_PERSISTENT_LOGIN`, `CONNECT_AP_PLATFORM`, `CONNECT_BITRATE`
 (96, 160 or 320), `CONNECT_MEMORY_BUFFER_SECONDS` (5 to 60), `CONNECT_NORMALIZE`, `CONNECT_START_LEAD_MS`,
 `CONNECT_PLAYER` and `CONNECT_LOG`. Every line also goes into the environment for the engine's own
 switches. The buffer's cap is the heap: a web app has about 4 MiB of headroom. The player's whole budget,
-`AudioPlayer::memoryBudget`, is 2.0 MB at the defaults and 3.9 MB at 60 s and 320 kbit/s. The README has
-the table.
+`AudioPlayer::memoryBudget`, is 2.0 MB at the defaults and 3.9 MB at 60 s and 320 kbit/s. The switches
+are in `docs/settings.md`.
 
 ## The settings view
 
@@ -147,7 +146,7 @@ the driver, the bridge or the page: the TV and the GamePad set it. The engine's 
 state. `CONNECT_FAKE_PHONE=1` picks `FakeDriver` instead, which walks the states and "plays" made-up
 tracks with no service behind it. Both are an `AppDriver`, so the engine thread doesn't know which.
 
-## What comes next, in order
+## The parts in detail
 
 1. Zeroconf pairing, written: `Pairing` runs the mDNS responder and the HTTP `getInfo` and `addUser`
    server on the network thread. The DH group is RFC 2409's 768-bit one with generator 2 and a 95-byte

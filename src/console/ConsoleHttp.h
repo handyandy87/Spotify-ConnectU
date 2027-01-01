@@ -8,6 +8,7 @@
 
 #include "HttpClient.h"
 
+#include <atomic>
 #include <mutex>
 
 namespace App {
@@ -25,11 +26,15 @@ public:
     ConsoleHttpClient& operator=(const ConsoleHttpClient&) = delete;
 
     bool perform(const HttpClientRequest&, HttpClientResponse&) override;
+    // Ends every request that has no cancel of its own once it's true, the one that's out included.
+    // Null for none. It has to outlive the client's requests.
+    void setCancel(const std::atomic<bool>* cancel) { m_cancel = cancel; }
 
 private:
     bool m_cdn { false };
     std::mutex m_lock;
     void* m_kept { nullptr };
+    std::atomic<const std::atomic<bool>*> m_cancel { nullptr };
 };
 
 } // namespace App

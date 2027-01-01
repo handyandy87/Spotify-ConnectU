@@ -1,4 +1,5 @@
 #include "ServerClock.h"
+#include "CivilDate.h"
 
 #include <algorithm>
 #include <cstring>
@@ -19,17 +20,6 @@ bool number(const std::string& text, size_t at, size_t count, int& out)
         out = out * 10 + (text[i] - '0');
     }
     return true;
-}
-
-// Days from 1970-01-01 to a civil date, proleptic Gregorian.
-int64_t daysFromCivil(int64_t year, int month, int day)
-{
-    year -= month <= 2;
-    int64_t era = (year >= 0 ? year : year - 399) / 400;
-    int64_t yearOfEra = year - era * 400;
-    int64_t dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
-    int64_t dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
-    return era * 146097 + dayOfEra - 719468;
 }
 
 bool hostEndsWith(const std::string& url, const std::string& suffix)

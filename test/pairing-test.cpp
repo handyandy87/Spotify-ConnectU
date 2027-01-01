@@ -378,6 +378,31 @@ void testLoopback(std::map<std::string, VectorSection>& vectors)
     }
 }
 
+// A device id the card won't take still pairs, and the log says so. One it takes says nothing.
+void testUnsavedDeviceId()
+{
+    for (bool fail : { false, true }) {
+        FakeClock clock;
+        FakeRandom random;
+        FakeStorage storage;
+        storage.write(kDeviceIdFile, "not an id\n");
+        storage.setFailWrites(fail);
+        StateMachine machine;
+        FakeUdpSocket udp;
+        FakeTcpListener listener;
+        Pairing::Options options;
+        options.deviceName = "Nintendo Wii U";
+        options.address = "127.0.0.1";
+        int said = 0;
+        Pairing::Callbacks callbacks;
+        callbacks.log = [&](const std::string& line) { said += line.find("couldn't save the device id") != std::string::npos; };
+        Pairing pairing(udp, listener, clock, random, storage, machine, options, callbacks);
+        check(pairing.start() && pairing.deviceId().size() == 40 && said == (fail ? 1 : 0),
+            fail ? "an unsaved device id is logged and pairing starts" : "a saved device id logs nothing");
+        pairing.stop();
+    }
+}
+
 } // namespace
 
 int main()
@@ -386,6 +411,7 @@ int main()
     check(vectors.count("pair"), "vectors read");
     testHttp();
     testLoopback(vectors);
+    testUnsavedDeviceId();
     printf("%d failed\n", failures);
     return failures ? 1 : 0;
 }

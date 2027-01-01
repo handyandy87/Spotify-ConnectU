@@ -109,8 +109,6 @@ public:
     Result token(std::string& out, bool force = false);
     // Whether a token is held that has more than margin left.
     bool fresh(uint64_t marginMs = kTokenMarginMs) const;
-    // Monotonic ms the token runs out at, 0 with none.
-    uint64_t expiresAt() const { return m_expiresAt; }
     const std::string& userName() const { return m_userName; }
     // How many tokens it fetched, for the tests and the log.
     int fetches() const { return m_fetches; }

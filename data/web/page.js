@@ -465,7 +465,6 @@
 
     // A thin bar beside any box that scrolls, up while it scrolls and gone a second after. One bar
     // for each box, in the box's parent, which has to be the box's offset parent.
-    var sbarTimers = [];
     function showScrollBar(box) {
         var parent = box.parentNode;
         if (!parent || box.offsetParent !== parent || box.scrollHeight <= box.clientHeight + 1)
@@ -2459,15 +2458,33 @@
         if (img.getAttribute("src") !== null)
             img.removeAttribute("src");
         img.className = "pic";
+        if (img.parentNode && img.parentNode.classList)
+            img.parentNode.classList.remove("shown");
     }
     function showArt(img, url) {
         img.src = url;
         img.className = "pic on";
+        if (img.parentNode && img.parentNode.classList)
+            img.parentNode.classList.add("shown");
+    }
+    // A box is moving from its first scroll step until MOVING_HOLD_MS after its last. The hold is
+    // longer than a loop pass, so a drag's steps don't flip the art's quality between them.
+    var MOVING_HOLD_MS = 600;
+    function markMoving(box) {
+        if (!box.classList)
+            return;
+        box.classList.add("moving");
+        clearTimeout(box._movingTimer);
+        box._movingTimer = setTimeout(function () { box.classList.remove("moving"); }, MOVING_HOLD_MS);
     }
     function liveJob(job) { return job.img._want === job.url && app.contains(job.img); }
     function wantArt(img, url, cover) {
-        if (url && img._want === url)
+        if (url && img._want === url) {
+            // A redrawn row writes its art box's class over, so a picture that's up marks it again.
+            if (img.className == "pic on" && img.parentNode && img.parentNode.classList)
+                img.parentNode.classList.add("shown");
             return;
+        }
         clearArt(img);
         if (!url)
             return;
@@ -3799,6 +3816,8 @@
             }
             if (t && t.id == "lyr-body" && lyricSync != "line")
                 snapPlainLyrics();
+            if (t && t.nodeType == 1 && t != app)
+                markMoving(t);
             artSoon();
         }, true);
         // Boxes clip with overflow hidden, so the wheel scrolls them here and there's no bar to drag.

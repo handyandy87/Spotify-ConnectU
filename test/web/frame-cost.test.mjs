@@ -17,6 +17,11 @@ for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 assert.match(css, /#lyr-list\.window\s*\{[^}]*height:\s*100%/);
 assert.match(css, /#lyr-list\.window\s*>\s*\.cut\s*\{\s*display:\s*none/);
 assert.match(css, /\.fill\s*>\s*span\s*\{[^}]*overflow:\s*hidden/);
+for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    if (/\.pic\b/.test(selector))
+        assert(!/\b(transition(?:-\w+)?|animation(?:-\w+)?)\s*:/.test(body), selector);
+assert.match(css, /\.art\.shown\s*\{\s*background-image:\s*none\s*!important/);
+assert.match(css, /\.moving\s+\.art\s+\.pic\s*\{\s*image-rendering:\s*optimizeSpeed/);
 
 function functions(names, values) {
     const context = vm.createContext(values);
@@ -305,4 +310,46 @@ assert.equal(logs[5], 'page: lyric frame summary: 2 changes, 2 samples, class to
 delete f.window.requestAnimationFrame;
 f.logLyricFrame();
 assert.equal(frames.size, 0, 'a page without rAF schedules nothing');
+
+// A picture takes the placeholder's gradients away while it shows, and a scrolling box is moving
+// until its hold runs out after the last step.
+{
+    const classes = (initial) => {
+        const set = new Set(initial);
+        return { set, add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c) };
+    };
+    const timers = [];
+    const a = functions(['clearArt', 'showArt', 'wantArt', 'markMoving'], {
+        MOVING_HOLD_MS: 600,
+        setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length; },
+        clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].live = false; }
+    });
+    const art = { classList: classes(['art']) };
+    const attrs = {};
+    const img = { parentNode: art, className: 'pic', getAttribute: (k) => k in attrs ? attrs[k] : null,
+        removeAttribute: (k) => { delete attrs[k]; }, set src(v) { attrs.src = v; } };
+    a.showArt(img, 'https://i.example/a.jpg');
+    assert.equal(img.className, 'pic on');
+    assert(art.classList.contains('shown'), 'a shown picture marks its art box');
+    img._want = 'https://i.example/a.jpg';
+    art.classList.remove('shown');
+    a.wantArt(img, 'https://i.example/a.jpg', false);
+    assert(art.classList.contains('shown'), 'a redrawn row with the same picture is marked again');
+    a.clearArt(img);
+    img._want = 'https://i.example/a.jpg';
+    a.wantArt(img, 'https://i.example/a.jpg', false);
+    assert(!art.classList.contains('shown'), 'a picture still loading keeps the placeholder');
+    a.clearArt(img);
+    assert.equal(img.className, 'pic');
+    assert(!art.classList.contains('shown'), 'a cleared picture gives the placeholder back');
+    assert.equal(img.getAttribute('src'), null);
+
+    const box = { classList: classes([]) };
+    a.markMoving(box);
+    a.markMoving(box);
+    assert(box.classList.contains('moving'));
+    assert.deepEqual(timers.map((t) => [t.ms, t.live]), [[600, false], [600, true]], 'each step pushes the hold back');
+    timers[1].fn();
+    assert(!box.classList.contains('moving'), 'the hold running out ends the move');
+}
 console.log('all frame cost checks passed');

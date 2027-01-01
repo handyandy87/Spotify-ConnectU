@@ -1,5 +1,5 @@
-// The fake driver against the state machine and the bridge's JSON, plus the fakes the protocol
-// code will be tested with and the thread table.
+// The fake driver against the state machine and the bridge's JSON, plus the fakes the other
+// tests use and the thread table.
 
 #include "ConnectModel.h"
 #include "FakeDriver.h"
@@ -56,9 +56,9 @@ void bridgeShapes()
     full.state = "playing";
     full.pairingText = "Open it";
     full.hasTrack = true;
-    full.track = { "id:1", "A \"quoted\" title", "Back\\slash", "Tab\there", "http://x/y.jpg", 1234, "", "", "track", "", "", "", "" };
+    full.track = { "id:1", "A \"quoted\" title", "Back\\slash", "Tab\there", "http://x/y.jpg", 1234, "", "", "track", "", "", "", "", "" };
     full.positionMs = 99;
-    full.queue = { full.track, { "id:2", "Two", "B", "C", "", 5, "", "", "track", "", "", "", "" } };
+    full.queue = { full.track, { "id:2", "Two", "B", "C", "", 5, "", "", "track", "", "", "", "", "" } };
     full.shuffle = true;
     full.repeat = "context";
     full.error = "bad";

@@ -3,6 +3,7 @@
 #include "ClientId.h"
 #include "Protobuf.h"
 #include "Sha1.h"
+#include "Wipe.h"
 
 namespace App {
 
@@ -14,14 +15,6 @@ void appendBe32(std::vector<uint8_t>& out, uint32_t value)
     out.push_back(static_cast<uint8_t>(value >> 16));
     out.push_back(static_cast<uint8_t>(value >> 8));
     out.push_back(static_cast<uint8_t>(value));
-}
-
-void wipeBytes(std::vector<uint8_t>& bytes)
-{
-    volatile uint8_t* p = bytes.data();
-    for (size_t i = 0; i < bytes.size(); ++i)
-        p[i] = 0;
-    bytes.clear();
 }
 
 } // namespace

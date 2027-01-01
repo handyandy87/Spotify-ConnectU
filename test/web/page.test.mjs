@@ -1450,7 +1450,6 @@ for (const layout of ['tv', 'gamepad']) {
                 const s = Array.from(document.querySelectorAll('.screen')).find((e) => !e.hidden);
                 const img = s.querySelector('.app-name'), ib = img.getBoundingClientRect(), nb = img.nextElementSibling.getBoundingClientRect();
                 const st = document.getElementById('stage').getBoundingClientRect();
-                const kids = Array.from(s.querySelector('.center').children).filter((e) => !e.hidden);
                 let low = 0;
                 for (const k of s.querySelectorAll('.center *')) if (k.offsetWidth > 0) low = Math.max(low, k.getBoundingClientRect().bottom);
                 return { ink: nb.top - (ib.top + ib.height * 174 / 193), top: ib.top, low, st: [st.top, st.bottom] };
@@ -1530,7 +1529,6 @@ for (const layout of ['tv', 'gamepad']) {
         const byPos = m.buttons.slice().sort((a, b) => (Math.abs(a.t - b.t) > 1 ? a.t - b.t : a.l - b.l));
         check(layout + ' controls: in order', byPos.map((b) => b.id).join() === want.join(), byPos.map((b) => b.id).join());
         const tops = m.buttons.map((b) => b.t), bottoms = m.buttons.map((b) => b.b);
-        const rowOf = (ids) => m.buttons.filter((b) => ids.includes(b.id));
         const flat = (bs, k) => Math.max(...bs.map((b) => b[k])) - Math.min(...bs.map((b) => b[k])) <= 1;
         check(layout + ' controls: one row, tops and bottoms within 1 px', flat(m.buttons, 't') && flat(m.buttons, 'b'), tops.join());
         check(layout + ' controls: the row is at least 8 px under the progress bar', m.row.t >= m.progress.b + 8 - 0.5, m.row.t + ' vs ' + m.progress.b);
@@ -2489,7 +2487,8 @@ for (const layout of ['tv', 'gamepad']) {
     await tileClick(page, 'Marlow Vale');
     await page.evaluate(() => wiiu.connect.mock.catalog.mode('unavailable'));
     await tab(page, 'browse');
-    const start = lines.filter((l) => /^page: /.test(l));
+    // A slow machine also logs how far the page's clock was off, which isn't a limit.
+    const start = lines.filter((l) => /^page: (?!position event )/.test(l));
     check('log: the limits once at start', start.length === 1 && start[0] === 'page: list rows 60, list cap 1000, art in flight 4, art kept 96 thumbs and 24 covers', start.join('|'));
     const cat = lines.filter((l) => /^catalog: /.test(l));
     const shape = /^catalog: [a-z]+ (asked \(id \d+\)|answered \(id \d+, (ok|error|unavailable), \d+ items\))$/;
@@ -2649,7 +2648,6 @@ for (const layout of ['tv', 'gamepad']) {
 
 // Layout polish: the long title, the banner's own place, the Devices and Queue room, the lyrics window
 // and the pairing panel
-const rectsOverlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 async function bannerHides(page) {
     return page.evaluate(() => {
         const m = document.getElementById('msg');

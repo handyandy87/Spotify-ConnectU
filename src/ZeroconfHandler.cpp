@@ -62,7 +62,7 @@ std::string base64Field(std::string text)
 
 } // namespace
 
-std::string loadDeviceId(Storage& storage, Random& random)
+std::string loadDeviceId(Storage& storage, Random& random, bool* unsaved)
 {
     std::string stored;
     if (storage.read(kDeviceIdFile, stored)) {
@@ -80,7 +80,8 @@ std::string loadDeviceId(Storage& storage, Random& random)
         id += digits[b >> 4];
         id += digits[b & 15];
     }
-    storage.write(kDeviceIdFile, id + "\n");
+    if (!storage.write(kDeviceIdFile, id + "\n") && unsaved)
+        *unsaved = true;
     return id;
 }
 

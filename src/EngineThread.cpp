@@ -432,6 +432,10 @@ void Session::stopGamePadPage(const char* why)
     m_screen.unlockOverlay(false, { 0, 0, kGamePadPageWidth, kGamePadPageHeight });
     m_screen.setPageRect(false, Present::kWholeScreen);
     m_padShown = false;
+    if (m_keyboardScreen == PageScreen::GamePad) {
+        m_keyboard.blurred();
+        m_keyboardScreen = PageScreen::TV;
+    }
     m_pad.attach(m_tab->view(), getenv, "connect");
     logLine(LogLevel::Error, "gamepad page: off, %s; the GamePad shows the TV page fitted", why);
 }

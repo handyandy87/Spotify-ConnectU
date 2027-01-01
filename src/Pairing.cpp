@@ -37,11 +37,14 @@ bool Pairing::start()
 {
     bool keyed = m_options.privateKey.empty() ? m_dh.generate(m_random)
                                               : m_dh.setPrivateKey(m_options.privateKey.data(), m_options.privateKey.size());
-    m_deviceId = loadDeviceId(m_storage, m_random);
+    bool unsaved = false;
+    m_deviceId = loadDeviceId(m_storage, m_random, &unsaved);
     if (!keyed || m_deviceId.empty()) {
         log("pairing: no random for the key or the device id");
         return false;
     }
+    if (unsaved)
+        log("pairing: couldn't save the device id, so the next start makes a new one");
     m_info.deviceId = m_deviceId;
     m_info.remoteName = m_options.deviceName;
     m_handler = std::make_unique<ZeroconfHandler>(m_dh, m_info);

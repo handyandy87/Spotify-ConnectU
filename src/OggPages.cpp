@@ -7,11 +7,6 @@ namespace App {
 
 namespace {
 
-uint32_t readLe32(const uint8_t* data)
-{
-    return uint32_t(data[0]) | (uint32_t(data[1]) << 8) | (uint32_t(data[2]) << 16) | (uint32_t(data[3]) << 24);
-}
-
 float readFloat(const uint8_t* data)
 {
     uint32_t bits = readLe32(data);

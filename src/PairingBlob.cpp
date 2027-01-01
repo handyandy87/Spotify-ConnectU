@@ -3,20 +3,13 @@
 #include "Aes.h"
 #include "Base64.h"
 #include "Sha1.h"
+#include "Wipe.h"
 
 #include <cstring>
 
 namespace App {
 
 namespace {
-
-void wipeBytes(std::vector<uint8_t>& bytes)
-{
-    volatile uint8_t* data = bytes.data();
-    for (size_t i = 0; i < bytes.size(); ++i)
-        data[i] = 0;
-    bytes.clear();
-}
 
 class Reader {
 public:

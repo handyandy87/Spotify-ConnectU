@@ -1,6 +1,6 @@
 #include "ConsoleNet.h"
 
-#include "../../../webkit/port/Source/WebCore/platform/wiiu/SocketSetupWiiU.h"
+#include "../../WebCore/platform/wiiu/SocketSetupWiiU.h"
 
 #include <arpa/inet.h>
 #include <atomic>

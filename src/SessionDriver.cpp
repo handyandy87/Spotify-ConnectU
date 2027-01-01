@@ -83,6 +83,26 @@ const char* deviceKind(uint32_t type)
     }
 }
 
+// Puts cancel on every request, so a job on another row ends its request when the driver stops.
+class CancelableHttp : public HttpClient {
+public:
+    CancelableHttp(HttpClient& inner, const std::atomic<bool>& cancel)
+        : m_inner(inner)
+        , m_cancel(cancel)
+    {
+    }
+    bool perform(const HttpClientRequest& request, HttpClientResponse& response) override
+    {
+        HttpClientRequest copy = request;
+        copy.cancel = &m_cancel;
+        return m_inner.perform(copy, response);
+    }
+
+private:
+    HttpClient& m_inner;
+    const std::atomic<bool>& m_cancel;
+};
+
 } // namespace
 
 // Flags the jobs on other rows share with the driver, and the catalog row's answers until
@@ -96,6 +116,9 @@ struct SessionDriver::Off {
     std::vector<Biscotti::Connect::Event> answers;
     // Moves on when the account goes, so an answer asked for before it is an error. Under lock.
     uint32_t account { 0 };
+    // What those jobs send their requests through.
+    std::unique_ptr<HttpClient> catalogHttp;
+    std::unique_ptr<HttpClient> pairHttp;
 };
 
 namespace {
@@ -187,6 +210,9 @@ SessionDriver::SessionDriver(Parts parts, Options options, std::function<void(co
     , m_store(parts.storage, m_options.persist)
     , m_off(std::make_shared<Off>())
 {
+    if (parts.catalogHttp)
+        m_off->catalogHttp = std::make_unique<CancelableHttp>(*parts.catalogHttp, m_off->cancel);
+    m_off->pairHttp = std::make_unique<CancelableHttp>(parts.http, m_off->cancel);
     m_snapshot.deviceName = kDeviceName;
     m_snapshot.settings = m_options.settings;
     m_snapshot.settings.lyrics = m_options.lyrics;
@@ -209,8 +235,7 @@ bool SessionDriver::catalogOffThread() const
     return m_options.catalogThread && m_parts.executor && m_parts.catalogHttp;
 }
 
-// Waits for the catalog row's request and the pairing code's, which stop asking the service once
-// cancel is set and end within one call's timeout.
+// Waits for the catalog row's request and the pairing code's, which cancel ends.
 void SessionDriver::waitOffThread()
 {
     m_off->cancel = true;
@@ -516,7 +541,7 @@ void SessionDriver::makeCatalog()
     if (catalogOffThread()) {
         auto off = m_off;
         hooks.cancelled = [off] { return off->cancel.load(); };
-        m_catalogSide = std::make_shared<CatalogSide>(*m_parts.catalogHttp, m_parts.clock, kKeymasterClientId, m_deviceId, hooks, m_log);
+        m_catalogSide = std::make_shared<CatalogSide>(*m_off->catalogHttp, m_parts.clock, kKeymasterClientId, m_deviceId, hooks, m_log);
     } else {
         hooks.userName = [this] { return m_device ? m_device->userName() : std::string(); };
         hooks.country = [this] { return m_session ? m_session->country() : std::string(); };
@@ -951,7 +976,7 @@ void SessionDriver::stepPairCode()
                 login.wipe();
             };
             callbacks.log = m_log;
-            m_deviceCode = std::make_shared<DeviceCode>(m_parts.http, m_parts.clock, kKeymasterClientId, callbacks);
+            m_deviceCode = std::make_shared<DeviceCode>(*m_off->pairHttp, m_parts.clock, kKeymasterClientId, callbacks);
         }
         m_pairCodeLogin->wipe();
         m_pairCodeSent = false;

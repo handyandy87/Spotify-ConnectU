@@ -33,7 +33,7 @@ inline constexpr const char* kIgnoredUris[] = {
 };
 
 // A dealer uri cut to its first two path parts, so no user name or id in a later part gets logged.
-std::string uriKind(const std::string& uri)
+std::string uriStart(const std::string& uri)
 {
     size_t start = uri.find("://");
     start = start == std::string::npos ? 0 : start + 3;
@@ -382,7 +382,7 @@ void ConnectDevice::onMessage(const DealerEnvelope& envelope)
         m_likedCheckedUri.clear();
         m_likedSettled = false;
     }
-    std::string kind = uriKind(envelope.uri);
+    std::string kind = uriStart(envelope.uri);
     bool ignored = false;
     for (const char* prefix : kIgnoredUris)
         ignored = ignored || startsWith(envelope.uri, prefix);
@@ -520,9 +520,9 @@ void ConnectDevice::rememberDevice(const std::string& id, const KnownDevice& kno
     m_knownDevices[id] = known;
     while (m_knownDevices.size() > kMaxKnownDevices) {
         auto oldest = m_knownDevices.begin();
-        for (auto it = m_knownDevices.begin(); it != m_knownDevices.end(); ++it)
-            if (it->second.seen < oldest->second.seen)
-                oldest = it;
+        for (auto each = m_knownDevices.begin(); each != m_knownDevices.end(); ++each)
+            if (each->second.seen < oldest->second.seen)
+                oldest = each;
         m_knownDevices.erase(oldest);
     }
 }
@@ -1804,7 +1804,6 @@ void ConnectDevice::writeResumePoint(bool force)
     m_resumeWrittenFor = m_state.track.uri;
     m_resumeWrittenMs = at;
     m_resumePoints[m_state.track.uri] = at;
-    ++m_resumeWrites;
     auto body = encodeCreateResumePoint(m_tokens.userName(), m_state.track.uri, at, m_parts.clock.unixMs());
     auto result = m_spclient.request("POST", "/herodotus/spotify.resumption.v1.ResumePointRevisionService/CreateResumePointRevision",
         std::string(body.begin(), body.end()), "application/x-protobuf", { { "Accept", "application/x-protobuf" } });

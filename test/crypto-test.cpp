@@ -7,6 +7,7 @@
 #include "DiffieHellman.h"
 #include "PairingBlob.h"
 #include "Sha1.h"
+#include "Wipe.h"
 #include "check.h"
 #include "fake/FakeRandom.h"
 #include "vectors.h"
@@ -243,6 +244,24 @@ void testBlob(std::map<std::string, VectorSection>& all)
     check(openLoginBlob(v["device_id"], v["user"], text, login) == BlobError::None, "the login blob alone opens");
 }
 
+void testWipe()
+{
+    std::string text = "secret";
+    wipeMemory(&text[0], 3);
+    check(text == std::string("\0\0\0ret", 6), "wipeMemory zeroes the bytes it's given and no more");
+    // The buffers stay where they are after the clear, so what they held can still be looked at.
+    std::vector<uint8_t> bytes { 1, 2, 3 };
+    const volatile char* textAt = text.data();
+    const volatile uint8_t* bytesAt = bytes.data();
+    wipeString(text);
+    wipeBytes(bytes);
+    check(text.empty() && bytes.empty(), "a wiped secret is empty");
+    check(!textAt[3] && !textAt[4] && !textAt[5] && !bytesAt[0] && !bytesAt[1] && !bytesAt[2], "and its bytes are zeros");
+    wipeString(text);
+    wipeBytes(bytes);
+    check(text.empty() && bytes.empty(), "wiping an empty one does nothing");
+}
+
 } // namespace
 
 int main()
@@ -257,6 +276,7 @@ int main()
     testModExp(vectors["primitives"]);
     testDh(vectors);
     testBlob(vectors);
+    testWipe();
     printf("%d failed\n", failures);
     return failures ? 1 : 0;
 }

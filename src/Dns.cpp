@@ -17,13 +17,6 @@ public:
     {
     }
 
-    bool u8(uint8_t& out)
-    {
-        if (m_at + 1 > m_size)
-            return false;
-        out = m_data[m_at++];
-        return true;
-    }
     bool u16(uint16_t& out)
     {
         if (m_at + 2 > m_size)

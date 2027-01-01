@@ -45,11 +45,6 @@ uint64_t bytesPerSecond(int kbps)
     return static_cast<uint64_t>(kbps) * 125;
 }
 
-uint32_t readLe32(const uint8_t* data)
-{
-    return uint32_t(data[0]) | (uint32_t(data[1]) << 8) | (uint32_t(data[2]) << 16) | (uint32_t(data[3]) << 24);
-}
-
 // bytes a-b/total, with nothing else.
 bool parseContentRange(const std::string& text, uint64_t& first, uint64_t& last, uint64_t& total)
 {

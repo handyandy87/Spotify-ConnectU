@@ -134,7 +134,6 @@ public:
         : m_factory(std::move(factory))
     {
     }
-    void setFactory(Factory factory) { m_factory = std::move(factory); }
 
     std::unique_ptr<TcpStream> connect(const std::string& host, uint16_t port, uint32_t timeoutMs, int receiveBuffer,
         std::string& error) override

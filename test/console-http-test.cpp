@@ -145,6 +145,30 @@ int main()
         check(server.accepted() == 2, "and use a connection each");
         check(get(plain, server.url()) && server.accepted() == 2, "the client's own connection is still there after");
     }
+    {
+        Server server(3000);
+        App::ConsoleHttpClient plain;
+        std::atomic<bool> cancel { false };
+        App::HttpClientRequest request;
+        request.url = server.url();
+        plain.setCancel(&cancel);
+        App::HttpClientResponse response;
+        bool answered = true;
+        auto started = std::chrono::steady_clock::now();
+        std::thread other([&] { answered = plain.perform(request, response); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        cancel = true;
+        other.join();
+        check(!answered && !response.status, "a canceled request ends with no answer");
+        check(std::chrono::steady_clock::now() - started < std::chrono::milliseconds(2500), "and before the server would have answered");
+        plain.setCancel(nullptr);
+        request.cancel = &cancel;
+        started = std::chrono::steady_clock::now();
+        check(!plain.perform(request, response) && std::chrono::steady_clock::now() - started < std::chrono::milliseconds(2500),
+            "a request's own cancel ends it too");
+        request.cancel = nullptr;
+        check(plain.perform(request, response) && response.status == 200, "with neither it gets its answer");
+    }
 
     printf(failures ? "console-http-test: %d failed\n" : "console-http-test: ok\n", failures);
     return failures ? 1 : 0;

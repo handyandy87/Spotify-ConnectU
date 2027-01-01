@@ -2,7 +2,7 @@
 
 #include "AppName.h"
 #include "ClientId.h"
-#include "../../../webkit/port/Source/WebCore/platform/wiiu/SocketSetupWiiU.h"
+#include "../../WebCore/platform/wiiu/SocketSetupWiiU.h"
 
 #include <curl/curl.h>
 #include <mutex>
@@ -63,6 +63,12 @@ int closeCdnSocket(void*, curl_socket_t socket)
 }
 #endif
 
+// Nonzero makes curl give up.
+int onProgress(void* cancel, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
+{
+    return static_cast<const std::atomic<bool>*>(cancel)->load() ? 1 : 0;
+}
+
 } // namespace
 
 ConsoleHttpClient::ConsoleHttpClient(bool cdn)
@@ -117,6 +123,11 @@ bool ConsoleHttpClient::perform(const HttpClientRequest& request, HttpClientResp
     if (!request.body.empty()) {
         curl_easy_setopt(curl, CURLOPT_POSTFIELDS, request.body.data());
         curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(request.body.size()));
+    }
+    if (const std::atomic<bool>* cancel = request.cancel ? request.cancel : m_cancel.load()) {
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, onProgress);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, const_cast<std::atomic<bool>*>(cancel));
     }
     std::string range;
     if (request.rangeLast) {

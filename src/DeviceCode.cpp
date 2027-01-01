@@ -1,20 +1,13 @@
 #include "DeviceCode.h"
 
 #include "Json.h"
+#include "Wipe.h"
 
 #include <algorithm>
-#include <cstring>
 
 namespace App {
 
 namespace {
-
-void wipeString(std::string& text)
-{
-    if (!text.empty())
-        memset(&text[0], 0, text.size());
-    text.clear();
-}
 
 // A JSON string the parser made, wiped in place. The tree is the caller's own and about to go.
 void wipeJsonString(const JsonValue& value)

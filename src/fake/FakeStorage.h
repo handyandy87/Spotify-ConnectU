@@ -41,7 +41,6 @@ public:
     void setFailWrites(bool fail) { m_failWrites = fail; }
     void setFailWipe(bool fail) { m_failWipe = fail; }
     bool wiped() const { return m_wiped; }
-    size_t fileCount() const { return m_files.size(); }
 
 private:
     std::map<std::string, std::string> m_files;

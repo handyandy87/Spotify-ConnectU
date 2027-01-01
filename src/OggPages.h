@@ -15,8 +15,11 @@ namespace App {
 
 constexpr size_t kSpotifyHeaderBytes = 167;
 constexpr size_t kNormalizationOffset = 144;
-// A page's header and lacing values and the most its segments can hold.
-constexpr size_t kOggMaxPage = 27 + 255 + 255 * 255;
+
+inline uint32_t readLe32(const uint8_t* data)
+{
+    return uint32_t(data[0]) | (uint32_t(data[1]) << 8) | (uint32_t(data[2]) << 16) | (uint32_t(data[3]) << 24);
+}
 
 struct OggPageInfo {
     size_t size { 0 };
